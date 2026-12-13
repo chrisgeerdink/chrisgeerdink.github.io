@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studieportal Economie</title>
+<title>Studieportal Eco &amp; Beco</title>
 <meta name="claude:search" content="Een studieportal voor leerlingen economie en bedrijfseconomie, per klas van 3 havo/vwo tot 6 vwo. Leerlingen kiezen met één klik hun klas en vinden daar samenvattingen, oefentoetsen met directe feedback, opdrachten met uitwerkingen en lespresentaties als diavoorstelling. Een zoekbalk doorzoekt alle stof, ook de tekst van de dia's. Vormgegeven in donkerblauw met kleurige accenten, als een overzichtelijke schoolwebsite.">
 <style>
 /* VOICE: helder, rustig, schools — een leerling moet in twee klikken bij de stof zijn
@@ -54,7 +54,7 @@ h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:18px 0 6px;text-wrap:ba
   </svg>
   <div class="wrap">
     <div class="brand"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span><span>Twents Carmel College <small>· Lyceumstraat</small></span></div>
-    <h1>Studieportal economie &amp; bedrijfseconomie</h1>
+    <h1>Studieportal Eco &amp; Beco</h1>
     <p class="sub">Kies je klas. Alles staat daarna één klik verder.</p>
     <label class="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000055" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -136,7 +136,7 @@ summary{cursor:pointer;font-weight:bold;color:var(--teal);min-height:32px}
    opdrachten:   [{titel, tekst(HTML), uitwerking(HTML)}]
    presentaties: [{titel, dias:[{img:'dias/eco-4h/h1-01.webp', tekst:'tekst van de dia'}]}]
      De afbeeldingen staan als losse bestanden in het artefact; de tekst wordt doorzocht.
-   Het tabblad Presentaties verschijnt alleen als een klas presentaties heeft. */
+   Tabbladen: Boek (samenvatting), Powerpoints (presentaties), Opdrachten, Oefentoets; altijd alle vier zichtbaar. */
 const VAKKEN=[
  {id:'eco',naam:'Economie',kleur:'#DF386F',klassen:[['3hv','3 havo/vwo'],['4h','4 havo'],['5h','5 havo'],['4v','4 vwo'],['5v','5 vwo'],['6v','6 vwo']]},
  {id:'beco',naam:'Bedrijfseconomie',kleur:'#EF7C27',klassen:[['4h','4 havo'],['5h','5 havo'],['4v','4 vwo'],['5v','5 vwo'],['6v','6 vwo']]}
@@ -175,7 +175,7 @@ const INHOUD={
  }
 };
 
-const ONDERDELEN=[['samenvatting','Samenvatting','#1A9FDB'],['toets','Oefentoets','#DF386F'],['opdrachten','Opdrachten','#FCBD0E'],['presentaties','Presentaties','#156082']];
+const ONDERDELEN=[['samenvatting','Boek','#1A9FDB'],['presentaties','Powerpoints','#156082'],['opdrachten','Opdrachten','#FCBD0E'],['toets','Oefentoets','#DF386F']];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -194,14 +194,13 @@ function render(){
     m.innerHTML=`<div class="card empty"><h3>Welkom!</h3><p>Klik hierboven op je klas, of zoek direct een begrip.</p></div>`;return;
   }
   const n=klasNaam(state.klas),d=data(state.klas);
-  if(state.deel==='presentaties'&&!d.presentaties.length)state.deel='samenvatting';
-  const tabs=ONDERDELEN.filter(([id])=>id!=='presentaties'||d.presentaties.length).map(([id,lab,c])=>`<button class="tab" role="tab" data-d="${id}" aria-selected="${state.deel===id}"><span class="dot" style="background:${c}"></span>${lab}<span class="n">${d[id].length}</span></button>`).join('');
+  const tabs=ONDERDELEN.map(([id,lab,c])=>`<button class="tab" role="tab" data-d="${id}" aria-selected="${state.deel===id}"><span class="dot" style="background:${c}"></span>${lab}<span class="n">${d[id].length}</span></button>`).join('');
   let body='';
-  const leeg=lab=>`<div class="card empty"><p>Er staat nog geen ${lab.toLowerCase()} klaar voor deze klas.<br>Kijk later nog eens.</p></div>`;
-  if(state.deel==='samenvatting') body=d.samenvatting.length?d.samenvatting.map((h,i)=>`<article class="card" id="s${i}"><h3>${h.titel}</h3>${h.tekst}</article>`).join(''):leeg('Samenvatting');
+  const leeg=lab=>`<div class="card empty"><p>Er staat nog niets bij ${lab} klaar voor deze klas.<br>Kijk later nog eens.</p></div>`;
+  if(state.deel==='samenvatting') body=d.samenvatting.length?d.samenvatting.map((h,i)=>`<article class="card" id="s${i}"><h3>${h.titel}</h3>${h.tekst}</article>`).join(''):leeg('Boek');
   if(state.deel==='opdrachten') body=d.opdrachten.length?d.opdrachten.map((o,i)=>`<article class="card" id="o${i}"><h3>${o.titel}</h3>${o.tekst}<details><summary>Bekijk uitwerking</summary>${o.uitwerking}</details></article>`).join(''):leeg('Opdrachten');
   if(state.deel==='toets') body=d.toets.length?d.toets.map((t,ti)=>toetsHTML(t,ti)).join(''):leeg('Oefentoets');
-  if(state.deel==='presentaties') body=d.presentaties.map((p,pi)=>presHTML(p,pi)).join('');
+  if(state.deel==='presentaties') body=d.presentaties.length?d.presentaties.map((p,pi)=>presHTML(p,pi)).join(''):leeg('Powerpoints');
   m.innerHTML=`<div class="head"><h2>${n.vak} · ${n.klas}</h2></div>
   <div class="tabs" role="tablist">${tabs}</div>
   ${d.voorbeeld?'<p class="note">Voorbeeldinhoud om te laten zien hoe het portal werkt.</p>':''}${body}`;
@@ -261,10 +260,10 @@ function zoek(term){
   if(term.length<2){render();return}
   const res=[];
   for(const key in INHOUD){const d=data(key),n=klasNaam(key);if(!n)continue;
-    d.samenvatting.forEach((h,i)=>{if((h.titel+' '+plain(h.tekst)).toLowerCase().includes(term))res.push([key,'samenvatting','s'+i,'',h.titel,'Samenvatting',n])});
+    d.samenvatting.forEach((h,i)=>{if((h.titel+' '+plain(h.tekst)).toLowerCase().includes(term))res.push([key,'samenvatting','s'+i,'',h.titel,'Boek',n])});
     d.toets.forEach((t,i)=>{if(t.vragen.some(q=>(q.v+' '+q.u).toLowerCase().includes(term)))res.push([key,'toets','','',t.titel,'Oefentoets',n])});
     d.opdrachten.forEach((o,i)=>{if((o.titel+' '+plain(o.tekst)).toLowerCase().includes(term))res.push([key,'opdrachten','o'+i,'',o.titel,'Opdracht',n])});
-    d.presentaties.forEach((p,i)=>{const di=p.dias.findIndex(x=>(p.titel+' '+(x.tekst||'')).toLowerCase().includes(term));if(di>=0)res.push([key,'presentaties','p'+i,di,p.titel,'Presentatie, dia '+(di+1),n])});
+    d.presentaties.forEach((p,i)=>{const di=p.dias.findIndex(x=>(p.titel+' '+(x.tekst||'')).toLowerCase().includes(term));if(di>=0)res.push([key,'presentaties','p'+i,di,p.titel,'Powerpoint, dia '+(di+1),n])});
   }
   m.innerHTML=`<div class="head"><h2>Zoekresultaten</h2></div><div class="card res">${res.length?res.map(r=>`<a href="#${r[0]}" data-go="${r[0]}|${r[1]}|${r[2]}|${r[3]}"><b>${esc(plain(r[4]))}</b><small>${r[5]} · ${r[6].vak} ${r[6].klas}</small></a>`).join(''):`<p>Niets gevonden voor „${esc(term)}”.</p>`}</div>`;
 }
